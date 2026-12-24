@@ -107,7 +107,10 @@ def check_readiness(company: str, posting_date: str = "") -> dict:
             "Company has no default Payable account - supplier opening balances will be skipped.",
             "Set Default Payable Account on the Company, or migrate supplier openings later."))
 
-    if not _has_fiscal_year(company):
+    # With no date chosen, openings post on the start of the current fiscal year, so
+    # today must be covered. A chosen date is checked by _opening_date_issues instead.
+    if not (posting_date or "").strip() and not _has_fiscal_year(
+            company, frappe.utils.nowdate()):
         warnings.append(_issue(
             "NO_FISCAL_YEAR",
             "No Fiscal Year covers today's date - opening Journal Entry / Stock Reconciliation can't post.",
@@ -155,10 +158,7 @@ def _opening_date_issues(company: str, posting_date: str) -> list:
             "rejected.",
             "Pick a date after the frozen period, or clear the accounts-frozen date "
             "for this company."))
-    try:
-        from erpnext.accounts.utils import get_fiscal_year
-        get_fiscal_year(date, company=company)
-    except Exception:
+    if not _has_fiscal_year(company, date):
         issues.append(_issue(
             "DATE_NO_FISCAL_YEAR",
             f"No Fiscal Year covers the opening-balance date {date} - opening entries "
@@ -168,10 +168,13 @@ def _opening_date_issues(company: str, posting_date: str) -> list:
     return issues
 
 
-def _has_fiscal_year(company: str) -> bool:
+def _has_fiscal_year(company: str, date: str) -> bool:
+    """True if an active Fiscal Year of this company covers ``date``."""
     try:
         from erpnext.accounts.utils import get_fiscal_year
-        get_fiscal_year(frappe.utils.nowdate(), company=company)
+        # verbose=0: by default get_fiscal_year also calls msgprint before it raises,
+        # and that popup reaches the wizard even though the exception is caught here.
+        get_fiscal_year(date, company=company, verbose=0)
         return True
     except Exception:
         return False
