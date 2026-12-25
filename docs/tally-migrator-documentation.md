@@ -1008,7 +1008,7 @@ These appear on the Check step when the target company is not fully set up.
 |---|---|
 | Company has no default Receivable account | Customer opening balances are skipped |
 | Company has no default Payable account | Supplier opening balances are skipped |
-| No Fiscal Year covers today's date | The opening Journal Entry and Stock Reconciliation cannot post |
+| No Fiscal Year covers today's date (only when no opening-balance date is set) | The opening Journal Entry and Stock Reconciliation cannot post |
 | Root warehouse not found | Opening stock may have nowhere to land |
 | Opening-balance date is on or before the accounts-frozen date | The opening entries would be rejected; pick a later date or clear the frozen date |
 | No Fiscal Year covers the opening-balance date | Create a fiscal year that includes the date, or pick one inside an existing year |

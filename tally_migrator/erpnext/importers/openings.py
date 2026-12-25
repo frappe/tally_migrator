@@ -1151,6 +1151,8 @@ class StockOpeningImporter:
                 "doctype": "Stock Reconciliation",
                 "purpose": "Opening Stock",
                 "company": self.company,
+                # Without this flag ERPNext replaces posting_date with today.
+                "set_posting_time": 1,
                 "posting_date": posting_date,
                 "posting_time": "00:00:00",
                 "expense_account": company_scoped("Temporary Opening", self.abbr),
